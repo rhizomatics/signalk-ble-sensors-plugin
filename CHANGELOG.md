@@ -21,7 +21,7 @@ Fix missing devices in registration dropdown
 
 # [0.1.3]
 
-Optionally re-publish a pressure value as `environment.outside.pressure` to cope with IP68 RuuviTag Pro that doesn't capture pressure, and re-use near enough value from an indoor standard RuuviTag.
+Optionally re-publish a pressure value as `environment.outside.pressure` to cope with IP68 RuuviTag Pro that doesn't capture pressure, and reuse near enough value from an indoor standard RuuviTag.
 
 # [0.1.2]
 
