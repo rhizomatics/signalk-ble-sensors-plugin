@@ -11,7 +11,14 @@ function advWithManufacturerData(buf) {
 }
 
 // Data format 5 — https://github.com/ruuvi/ruuvi-sensor-protocols/blob/master/dataformat_05.md
-function buildFormat5Buffer({ tempRaw = 0, humidityRaw = 0, pressureRaw = 0, battRaw = 0, txBits = 0, motionCounterRaw = 0 } = {}) {
+function buildFormat5Buffer({
+  tempRaw = 0,
+  humidityRaw = 0,
+  pressureRaw = 0,
+  battRaw = 0,
+  txBits = 0,
+  motionCounterRaw = 0,
+} = {}) {
   const buf = Buffer.alloc(24);
   buf[0] = 5;
   buf.writeInt16BE(tempRaw, 1);
@@ -68,11 +75,17 @@ test("ruuvitag decode", async (t) => {
   });
 
   await t.test("decodes the motion counter", () => {
-    assert.equal(ruuvitag.decode(advWithManufacturerData(buildFormat5Buffer({ motionCounterRaw: 42 }))).motionCounter, 42);
+    assert.equal(
+      ruuvitag.decode(advWithManufacturerData(buildFormat5Buffer({ motionCounterRaw: 42 }))).motionCounter,
+      42,
+    );
   });
 
   await t.test("passes through a motion counter of 0 rather than dropping it as falsy", () => {
-    assert.equal(ruuvitag.decode(advWithManufacturerData(buildFormat5Buffer({ motionCounterRaw: 0 }))).motionCounter, 0);
+    assert.equal(
+      ruuvitag.decode(advWithManufacturerData(buildFormat5Buffer({ motionCounterRaw: 0 }))).motionCounter,
+      0,
+    );
   });
 
   // Sensor-less variants (e.g. the Pro IP68, which only has temperature and
@@ -84,11 +97,17 @@ test("ruuvitag decode", async (t) => {
   });
 
   await t.test("omits humidity for the invalid sentinel (0xffff)", () => {
-    assert.equal(ruuvitag.decode(advWithManufacturerData(buildFormat5Buffer({ humidityRaw: 0xffff }))).humidity, undefined);
+    assert.equal(
+      ruuvitag.decode(advWithManufacturerData(buildFormat5Buffer({ humidityRaw: 0xffff }))).humidity,
+      undefined,
+    );
   });
 
   await t.test("omits pressure for the invalid sentinel (0xffff)", () => {
-    assert.equal(ruuvitag.decode(advWithManufacturerData(buildFormat5Buffer({ pressureRaw: 0xffff }))).pressure, undefined);
+    assert.equal(
+      ruuvitag.decode(advWithManufacturerData(buildFormat5Buffer({ pressureRaw: 0xffff }))).pressure,
+      undefined,
+    );
   });
 
   await t.test("omits battery voltage/strength for the invalid 11-bit sentinel (0x7ff)", () => {
@@ -98,13 +117,22 @@ test("ruuvitag decode", async (t) => {
   });
 
   await t.test("omits the motion counter for the invalid sentinel (0xff)", () => {
-    assert.equal(ruuvitag.decode(advWithManufacturerData(buildFormat5Buffer({ motionCounterRaw: 0xff }))).motionCounter, undefined);
+    assert.equal(
+      ruuvitag.decode(advWithManufacturerData(buildFormat5Buffer({ motionCounterRaw: 0xff }))).motionCounter,
+      undefined,
+    );
   });
 
   await t.test("temperature-and-motion-only sensor (e.g. Pro IP68): humidity/pressure/battery all invalid", () => {
     const values = ruuvitag.decode(
       advWithManufacturerData(
-        buildFormat5Buffer({ tempRaw: 2000, humidityRaw: 0xffff, pressureRaw: 0xffff, battRaw: 0x7ff, motionCounterRaw: 5 }),
+        buildFormat5Buffer({
+          tempRaw: 2000,
+          humidityRaw: 0xffff,
+          pressureRaw: 0xffff,
+          battRaw: 0x7ff,
+          motionCounterRaw: 5,
+        }),
       ),
     );
     assert.equal(values.temp, 283.15);

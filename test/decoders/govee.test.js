@@ -31,7 +31,9 @@ test("govee identify", async (t) => {
 test("govee decode", async (t) => {
   await t.test("decodes an H5075 negative-temperature packed reading", () => {
     // 3-byte packed field 0x81C289 -> sign bit set, magnitude 0x01C289 = 115337
-    const values = govee.decode(adv({ name: "Govee_H5075_AB12", md: Buffer.from([0x00, 0x81, 0xc2, 0x89, 0x64, 0x00]) }));
+    const values = govee.decode(
+      adv({ name: "Govee_H5075_AB12", md: Buffer.from([0x00, 0x81, 0xc2, 0x89, 0x64, 0x00]) }),
+    );
     assert.equal(Math.round(values.temp * 100) / 100, 261.65); // 273.15 - 11.5
     assert.equal(Math.round(values.humidity * 1000) / 1000, 0.337);
     assert.equal(values.battStrength, 1.0);
@@ -39,7 +41,9 @@ test("govee decode", async (t) => {
 
   await t.test("decodes an H5075 positive-temperature packed reading", () => {
     // 3-byte packed field 0x03BB94, no sign bit -> magnitude 244628
-    const values = govee.decode(adv({ name: "Govee_H5075_AB12", md: Buffer.from([0x00, 0x03, 0xbb, 0x94, 0x64, 0x00]) }));
+    const values = govee.decode(
+      adv({ name: "Govee_H5075_AB12", md: Buffer.from([0x00, 0x03, 0xbb, 0x94, 0x64, 0x00]) }),
+    );
     assert.equal(Math.round(values.temp * 100) / 100, 297.55); // 273.15 + 24.4
     assert.equal(Math.round(values.humidity * 1000) / 1000, 0.628);
     assert.equal(values.battStrength, 1.0);
