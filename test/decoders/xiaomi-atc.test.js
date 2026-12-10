@@ -45,7 +45,10 @@ test("xiaomi-atc identify", async (t) => {
   });
 
   await t.test("false when the service data is too short", () => {
-    assert.equal(xiaomiAtc.identify({ name: "ATC_1A2B3C", serviceData: new Map([[SERVICE_UUID, Buffer.alloc(5)]]) }), false);
+    assert.equal(
+      xiaomiAtc.identify({ name: "ATC_1A2B3C", serviceData: new Map([[SERVICE_UUID, Buffer.alloc(5)]]) }),
+      false,
+    );
   });
 
   await t.test("false for a 14-byte payload, which matches neither layout", () => {
@@ -59,7 +62,9 @@ test("xiaomi-atc identify", async (t) => {
 
 test("xiaomi-atc decode (pvvx)", async (t) => {
   await t.test("decodes temperature, humidity, battery voltage and strength", () => {
-    const values = xiaomiAtc.decode(adv({ sd: buildPvvx({ tempRaw: 2345, humidityRaw: 4567, voltageRaw: 2980, battery: 77 }) }));
+    const values = xiaomiAtc.decode(
+      adv({ sd: buildPvvx({ tempRaw: 2345, humidityRaw: 4567, voltageRaw: 2980, battery: 77 }) }),
+    );
     assert.equal(Math.round(values.temp * 100) / 100, 296.6); // 273.15 + 23.45
     assert.equal(values.humidity, 0.4567);
     assert.equal(values.battVoltage, 2.98);
@@ -74,7 +79,9 @@ test("xiaomi-atc decode (pvvx)", async (t) => {
 
 test("xiaomi-atc decode (atc1441)", async (t) => {
   await t.test("decodes the big-endian layout rather than reading it as pvvx", () => {
-    const values = xiaomiAtc.decode(adv({ sd: buildAtc1441({ tempTenths: 234, humidity: 45, battery: 88, voltageRaw: 2950 }) }));
+    const values = xiaomiAtc.decode(
+      adv({ sd: buildAtc1441({ tempTenths: 234, humidity: 45, battery: 88, voltageRaw: 2950 }) }),
+    );
     assert.equal(Math.round(values.temp * 100) / 100, 296.55); // 273.15 + 23.4
     assert.equal(values.humidity, 0.45);
     assert.equal(values.battStrength, 0.88);

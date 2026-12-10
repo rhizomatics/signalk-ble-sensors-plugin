@@ -7,7 +7,14 @@ const meterPlus = require("../../lib/decoders/switchbot-meter-plus");
 const MANUFACTURER_ID = 0x0969;
 const SERVICE_DATA_UUID = "0000fd3d-0000-1000-8000-00805f9b34fb";
 
-function buildServiceData({ battery = 0, fracDigit = 0, sign = 1, intPart = 0, fahrenheit = false, humidity = 0 } = {}) {
+function buildServiceData({
+  battery = 0,
+  fracDigit = 0,
+  sign = 1,
+  intPart = 0,
+  fahrenheit = false,
+  humidity = 0,
+} = {}) {
   const sd = Buffer.alloc(6);
   sd[2] = battery;
   sd[3] = fracDigit & 0x0f;
@@ -35,7 +42,10 @@ test("switchbot-meter-plus identify", async (t) => {
 
   await t.test("false when service data is missing", () => {
     assert.equal(
-      meterPlus.identify({ manufacturerData: new Map([[MANUFACTURER_ID, Buffer.from([0x69])]]), serviceData: new Map() }),
+      meterPlus.identify({
+        manufacturerData: new Map([[MANUFACTURER_ID, Buffer.from([0x69])]]),
+        serviceData: new Map(),
+      }),
       false,
     );
   });
@@ -43,7 +53,9 @@ test("switchbot-meter-plus identify", async (t) => {
 
 test("switchbot-meter-plus decode", async (t) => {
   await t.test("decodes a Celsius temperature, humidity, and battery from service data", () => {
-    const values = meterPlus.decode(adv({ sd: buildServiceData({ battery: 75, sign: 1, intPart: 22, fracDigit: 7, humidity: 60 }) }));
+    const values = meterPlus.decode(
+      adv({ sd: buildServiceData({ battery: 75, sign: 1, intPart: 22, fracDigit: 7, humidity: 60 }) }),
+    );
     assert.equal(Math.round(values.temp * 100) / 100, 295.85); // 273.15 + 22.7
     assert.equal(values.humidity, 0.6);
     assert.equal(values.battStrength, 0.75);
@@ -51,7 +63,9 @@ test("switchbot-meter-plus decode", async (t) => {
 
   await t.test("still reads Celsius when the meter's display is set to Fahrenheit", () => {
     // The flag is only the display unit; the broadcast value stays Celsius.
-    const values = meterPlus.decode(adv({ sd: buildServiceData({ sign: 1, intPart: 22, fracDigit: 7, fahrenheit: true, humidity: 60 }) }));
+    const values = meterPlus.decode(
+      adv({ sd: buildServiceData({ sign: 1, intPart: 22, fracDigit: 7, fahrenheit: true, humidity: 60 }) }),
+    );
     assert.equal(Math.round(values.temp * 100) / 100, 295.85); // 273.15 + 22.7
     assert.equal(values.humidity, 0.6);
   });

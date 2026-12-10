@@ -39,7 +39,9 @@ module.exports = function (app) {
     }
 
     const count = (options.sensors || []).filter((s) => s.enabled !== false).length;
-    app.setPluginStatus(`Listening for BLE sensor advertisements (${count} sensor${count === 1 ? "" : "s"} registered)`);
+    app.setPluginStatus(
+      `Listening for BLE sensor advertisements (${count} sensor${count === 1 ? "" : "s"} registered)`,
+    );
   };
 
   plugin.stop = function () {
@@ -87,7 +89,13 @@ function mergeKnownWithConfigured(recognized, configured) {
   const byMac = new Map(recognized.map((d) => [normalizeMac(d.mac), d]));
   for (const c of configured) {
     if (!c || !c.mac || byMac.has(normalizeMac(c.mac))) continue;
-    byMac.set(normalizeMac(c.mac), { mac: c.mac, name: c.name, sensorTypeName: null, providesPressure: false, rssi: undefined });
+    byMac.set(normalizeMac(c.mac), {
+      mac: c.mac,
+      name: c.name,
+      sensorTypeName: null,
+      providesPressure: false,
+      rssi: undefined,
+    });
   }
   return [...byMac.values()];
 }
@@ -100,10 +108,14 @@ function buildSchema(recognized, configured = [], outsidePressureSourceMac = nul
   // Same rationale as above, for the single outsidePressureSource pick: keep
   // it selectable even if the device hasn't re-confirmed its pressure
   // capability since the last restart.
-  if (outsidePressureSourceMac && !pressureCapable.some((d) => normalizeMac(d.mac) === normalizeMac(outsidePressureSourceMac))) {
-    pressureCapable = [...pressureCapable, { mac: outsidePressureSourceMac, name: null, sensorTypeName: null, rssi: undefined }].sort(
-      (a, b) => a.mac.localeCompare(b.mac),
-    );
+  if (
+    outsidePressureSourceMac &&
+    !pressureCapable.some((d) => normalizeMac(d.mac) === normalizeMac(outsidePressureSourceMac))
+  ) {
+    pressureCapable = [
+      ...pressureCapable,
+      { mac: outsidePressureSourceMac, name: null, sensorTypeName: null, rssi: undefined },
+    ].sort((a, b) => a.mac.localeCompare(b.mac));
   }
   const hasPressureCapable = pressureCapable.length > 0;
 

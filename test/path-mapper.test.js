@@ -2,7 +2,15 @@
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { resolvePath, sensorId, sanitize, sanitizeZone, buildDelta, buildMetaDelta, FIELD_PATHS } = require("../lib/path-mapper");
+const {
+  resolvePath,
+  sensorId,
+  sanitize,
+  sanitizeZone,
+  buildDelta,
+  buildMetaDelta,
+  FIELD_PATHS,
+} = require("../lib/path-mapper");
 
 test("sanitize", async (t) => {
   await t.test("replaces non-alphanumeric runs with a single underscore and trims edges", () => {
@@ -46,7 +54,10 @@ test("sanitizeZone", async (t) => {
 
 test("resolvePath", async (t) => {
   await t.test("substitutes {zone}", () => {
-    assert.equal(resolvePath(FIELD_PATHS.temp.path, { zone: "engine room", name: "Sensor" }), "environment.engine_room.temperature");
+    assert.equal(
+      resolvePath(FIELD_PATHS.temp.path, { zone: "engine room", name: "Sensor" }),
+      "environment.engine_room.temperature",
+    );
   });
 
   await t.test("nests dotted zones", () => {
@@ -84,7 +95,10 @@ test("buildDelta", async (t) => {
   });
 
   await t.test("drops null, undefined, and NaN values", () => {
-    const delta = buildDelta({ ...base, values: { temp: 295.15, humidity: null, pressure: undefined, battVoltage: NaN } });
+    const delta = buildDelta({
+      ...base,
+      values: { temp: 295.15, humidity: null, pressure: undefined, battVoltage: NaN },
+    });
     assert.equal(delta.updates[0].values.length, 1);
   });
 
@@ -107,7 +121,10 @@ test("buildMetaDelta", async (t) => {
     assert.equal(meta.updates[0].$source, "test.ruuvitag");
     assert.deepEqual(meta.updates[0].meta, [
       { path: "environment.cabin.temperature", value: { units: "K", description: "Zone's current temperature" } },
-      { path: "environment.cabin.relativeHumidity", value: { units: "ratio", description: "Zone's current relative humidity" } },
+      {
+        path: "environment.cabin.relativeHumidity",
+        value: { units: "ratio", description: "Zone's current relative humidity" },
+      },
     ]);
   });
 
@@ -119,7 +136,10 @@ test("buildMetaDelta", async (t) => {
   await t.test("omits units for fields with none (e.g. reachable)", () => {
     const meta = buildMetaDelta({ ...base, values: { reachable: true } });
     assert.deepEqual(meta.updates[0].meta, [
-      { path: "sensors.cabin.reachable", value: { description: "Whether the sensor is currently in Bluetooth contact" } },
+      {
+        path: "sensors.cabin.reachable",
+        value: { description: "Whether the sensor is currently in Bluetooth contact" },
+      },
     ]);
   });
 
