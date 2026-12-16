@@ -57,6 +57,9 @@
     "recommends": [
       "@rhizomatics/signalk-bluetti-plugin",
       "@rhizomatics/signalk-einklabel-plugin"
+    ],
+    "screenshots": [
+      "docs/assets/ble_data.png"
     ]
   },
   "signalk-plugin-enabled-by-default": false
