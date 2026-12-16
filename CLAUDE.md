@@ -99,7 +99,9 @@ zone already resolves to `outside`, to avoid publishing the identical path twice
   decode(adv) }` with no BLE or SignalK dependencies (trivially unit-testable against synthetic buffers).
   Currently: `switchbot-th` (SwitchBot Meter / WoSensorTH), `switchbot-meter-plus` (SwitchBot Meter Plus),
   `ruuvitag` (RuuviTag data format 5), `xiaomi-atc` (Xiaomi LYWSD03MMC running the pvvx/atc1441 custom
-  firmware), `govee` (Govee H5074/H5075). SwitchBot and RuuviTag are the actively-used/best-tested pair;
+  firmware), `govee` (Govee H5074/H5075), `switchbot-leak` (SwitchBot Water Leak Detector — identified by
+  service-data model byte `&`/0x06, readings in MAC-prefixed manufacturer data; registered first so
+  `switchbot-th`'s MAC-prefix fallback can't claim it). SwitchBot and RuuviTag are the actively-used/best-tested pair;
   the rest are best-effort community coverage. A decoder may also declare `providesPressure: true` (a
   model-family capability flag — some RuuviTag hardware variants, e.g. the Pro IP68, never emit a pressure
   value at all, so `sensor-manager` decodes every recognized device's advertisements and only marks a device
@@ -117,7 +119,9 @@ zone already resolves to `outside`, to avoid publishing the identical path twice
   SignalK `meta` update per sensor (units/description/zones from `FIELD_PATHS`) alongside the first
   `values` delta, since plugin-defined paths like these have no built-in SignalK-spec metadata and
   without it webapps show raw numbers (e.g. a temperature of `287.04` with no indication it's Kelvin)
-  instead of converting/labelling them.
+  instead of converting/labelling them. A `FIELD_PATHS` entry with a `notification` (currently only `leak`)
+  also emits `notifications.<path>` — `alarm` while true, `normal` while false — since booleans can't
+  trigger meta zones.
 
 - **`lib/sensor-manager.js`** — BLE Manager API integration glue: owns the `app.bleApi.onAdvertisement()`
   subscription, the recognized/configured device maps, the no-contact watchdog, and calls

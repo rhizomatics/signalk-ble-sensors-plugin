@@ -7,7 +7,14 @@ const { identifySensorType, decoders } = require("../lib/sensor-types");
 test("identifySensorType", async (t) => {
   await t.test("registers every bundled decoder", () => {
     const ids = decoders.map((d) => d.id).sort();
-    assert.deepEqual(ids, ["govee", "ruuvitag", "switchbot-meter-plus", "switchbot-th", "xiaomi-atc"]);
+    assert.deepEqual(ids, [
+      "govee",
+      "ruuvitag",
+      "switchbot-leak",
+      "switchbot-meter-plus",
+      "switchbot-th",
+      "xiaomi-atc",
+    ]);
   });
 
   await t.test("returns null for an advertisement with no manufacturer or service data (RSSI-only)", () => {
@@ -25,6 +32,18 @@ test("identifySensorType", async (t) => {
   await t.test("only ruuvitag declares providesPressure (the outsidePressureSource dropdown's filter)", () => {
     const providers = decoders.filter((d) => d.providesPressure).map((d) => d.id);
     assert.deepEqual(providers, ["ruuvitag"]);
+  });
+
+  await t.test("claims a MAC-prefixed 12-byte leak detector payload as switchbot-leak, not switchbot-th", () => {
+    const md = Buffer.from([0xcc, 0x53, 0x83, 0x86, 0x2c, 0x57, 0, 90, 1, 0, 0, 0]);
+    const adv = {
+      mac: "CC:53:83:86:2C:57",
+      name: "",
+      manufacturerData: new Map([[0x0969, md]]),
+      serviceData: new Map([["0000fd3d-0000-1000-8000-00805f9b34fb", Buffer.from([0x26, 0, 90])]]),
+      serviceUuids: [],
+    };
+    assert.equal(identifySensorType(adv).id, "switchbot-leak");
   });
 
   await t.test("distinguishes SwitchBot Meter from Meter Plus by model byte", () => {

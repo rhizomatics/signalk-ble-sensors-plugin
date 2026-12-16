@@ -31,6 +31,7 @@ For boats that have IP68 RuuviTag Pro outside and RuuviTag inside, it can be han
 | ------------------------------------------------ | ------------------------------------------------------ |
 | SwitchBot Meter (WoSensorTH)                     | Actively used, well tested                             |
 | SwitchBot Meter Plus                             | Actively used, well tested                             |
+| SwitchBot Water Leak Detector                    | New — leak, tamper and battery                         |
 | RuuviTag (data format 5)                         | Actively used, well tested                             |
 | Xiaomi LYWSD03MMC (pvvx/atc1441 custom firmware) | Best-effort — not actively used, contributions welcome |
 | Govee H5074 / H5075                              | Best-effort — not actively used, contributions welcome |
@@ -53,16 +54,19 @@ sensor still needs to be added under "Registered sensors" as usual; picking it h
 
 ## Published paths
 
-| Value            | Path                                  | Unit                                |
-| ---------------- | ------------------------------------- | ----------------------------------- |
-| Temperature      | `environment.<zone>.temperature`      | K                                   |
-| Humidity         | `environment.<zone>.relativeHumidity` | ratio (0-1)                         |
-| Pressure         | `environment.<zone>.pressure`         | Pa                                  |
-| Battery strength | `sensors.<name>.battery.strength`     | ratio (0-1), with low-battery zones |
-| Battery voltage  | `sensors.<name>.battery.voltage`      | V                                   |
-| Signal strength  | `sensors.<name>.RSSI`                 | dB                                  |
-| Reachable        | `sensors.<name>.reachable`            | boolean                             |
-| Motion counter   | `sensors.<name>.motionCounter`        | count                               |
+| Value            | Path                                     | Unit                                 |
+| ---------------- | ---------------------------------------- | ------------------------------------ |
+| Temperature      | `environment.<zone>.temperature`         | K                                    |
+| Humidity         | `environment.<zone>.relativeHumidity`    | ratio (0-1)                          |
+| Pressure         | `environment.<zone>.pressure`            | Pa                                   |
+| Battery strength | `sensors.<name>.battery.strength`        | ratio (0-1), with low-battery zones  |
+| Battery voltage  | `sensors.<name>.battery.voltage`         | V                                    |
+| Signal strength  | `sensors.<name>.RSSI`                    | dB                                   |
+| Reachable        | `sensors.<name>.reachable`               | boolean                              |
+| Motion counter   | `sensors.<name>.motionCounter`           | count                                |
+| Water leak       | `sensors.<name>.waterLeak`               | boolean                              |
+| Leak alarm       | `notifications.sensors.<name>.waterLeak` | `alarm` while wet, `normal` when dry |
+| Tampered         | `sensors.<name>.tampered`                | boolean                              |
 
 `<name>` is the sensor's name, lowercased and sanitized — give each registered sensor a distinct name, since
 two sensors with the same name will collide on these paths. Not every sensor publishes every path above — only the values its

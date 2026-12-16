@@ -102,6 +102,24 @@ test("buildDelta", async (t) => {
     assert.equal(delta.updates[0].values.length, 1);
   });
 
+  await t.test("a leak also raises an alarm notification, cleared to normal when dry", () => {
+    const wet = buildDelta({ ...base, name: "Bilge", values: { leak: true, tampered: false } });
+    assert.deepEqual(wet.updates[0].values, [
+      { path: "sensors.bilge.waterLeak", value: true },
+      {
+        path: "notifications.sensors.bilge.waterLeak",
+        value: { state: "alarm", method: ["visual", "sound"], message: "Water leak detected" },
+      },
+      { path: "sensors.bilge.tampered", value: false },
+    ]);
+
+    const dry = buildDelta({ ...base, name: "Bilge", values: { leak: false } });
+    assert.deepEqual(dry.updates[0].values[1], {
+      path: "notifications.sensors.bilge.waterLeak",
+      value: { state: "normal", method: [], message: "Water leak detected" },
+    });
+  });
+
   await t.test("returns null when nothing survives filtering", () => {
     assert.equal(buildDelta({ ...base, values: { unknownTag: 1 } }), null);
   });
