@@ -64,8 +64,7 @@ Each registered sensor has a **Low-battery alerts** setting to change this:
   battery strength. Set very low to 0 to turn that level off. If very low is above low, the defaults are used.
 - **Disabled** — no low-battery notifications. Battery strength, voltage and all other readings are still published.
 
-A reading that hovers around a threshold can switch its notification on and off repeatedly. Cold also lowers a coin cell's voltage, so a
-sensor in a fridge or freezer may need lower thresholds, or alerts disabled.
+See the [FAQ](#faq) if a sensor keeps raising and clearing battery alerts.
 
 ## Published paths
 
@@ -89,6 +88,32 @@ decoder actually supports (e.g. only RuuviTag currently reports pressure and a m
 
 These path and unit conventions are reused from
 [bt-sensors-plugin-sk](https://github.com/naugehyde/bt-sensors-plugin-sk) so this plugin's output lines up with dashboards or alarms already built against that plugin's paths.
+
+## FAQ
+
+### Why does a sensor keep raising and clearing low-battery alerts?
+
+Its battery strength is hovering around a threshold, and SignalK raises or clears the notification each time the value crosses it. Cold
+also lowers a coin cell's voltage, so a sensor in a fridge or freezer can dip below a threshold and recover.
+
+Set **Low-battery alerts** for that sensor to **Custom thresholds** with lower values, or to **Disabled** if you don't want battery
+notifications from it at all — see [Low-battery alerts](#low-battery-alerts). Custom thresholds move the point where alerts start, so a
+reading that hovers around the new threshold can still switch back and forth; disabling is the only certain way to stop it.
+
+### Why do my battery zone edits in the Data Browser disappear?
+
+This plugin publishes its own battery zones each time it starts, which replaces any set in the SignalK Data Browser. Use the sensor's
+**Low-battery alerts** setting instead.
+
+### How can I reduce the number of deltas from my sensors?
+
+These sensors broadcast often, and tiny changes in a reading are usually noise. The
+[signalk-delta-squelch-plugin](https://github.com/rhizomatics/signalk-delta-squelch-plugin) rounds values to a sensible resolution and
+drops updates that haven't really changed, for any SignalK source, which cuts processing and stored data.
+
+It recognises temperature, humidity, pressure and voltage paths by itself. Others, such as `sensors.<name>.battery.strength` and
+`sensors.<name>.RSSI`, need a path-specific override with a resolution, for example `0.05` for battery strength. Rounding battery strength
+can also make alerts switch less often, but won't always stop it, since the squelch plugin still sends a regular heartbeat value.
 
 ## Relationship to bt-sensors-plugin-sk
 

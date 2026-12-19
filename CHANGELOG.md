@@ -1,6 +1,7 @@
 # [Unreleased]
 
 - Low-battery alerts can now be customized or disabled per sensor (#30). Existing sensors keep the current thresholds
+- README now has an FAQ, covering repeated battery alerts and reducing deltas with `signalk-delta-squelch-plugin`
 
 # [1.0.3]
 
