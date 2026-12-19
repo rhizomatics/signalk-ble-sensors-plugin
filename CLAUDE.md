@@ -124,6 +124,8 @@ zone already resolves to `outside`, to avoid publishing the identical path twice
   trigger meta zones. `resolveBatteryZones()` turns a sensor's `batteryAlerts` setting (`default`/`custom`/`disabled`)
   into the battery zones for its meta; disabled publishes an explicit `zones: null`, because the server only stops
   watching a path and clears its standing notification on null, not when `zones` is omitted.
+  `buildBatteryAlertClearDelta()` sends that null at plugin start too, for named sensors, since one with a dead
+  battery never sends the advertisement that would otherwise trigger its meta.
 
 - **`lib/sensor-manager.js`** — BLE Manager API integration glue: owns the `app.bleApi.onAdvertisement()`
   subscription, the recognized/configured device maps, the no-contact watchdog, and calls

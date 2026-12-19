@@ -1,3 +1,8 @@
+# [Unreleased]
+
+- Disabling a sensor's low-battery alerts now clears a notification it already raised as soon as the settings are saved, even if the sensor's battery has died. This needs the sensor to have a **Name override**; otherwise it clears when the sensor is next heard from
+- Config screen and README now say that the low threshold alerts at or below its value, which is how SignalK has always treated it
+
 # [1.1.1]
 
 - First npm release of the 1.1.0 changes below, with no change to the plugin itself. 1.1.0 was released on GitHub but never published to npm

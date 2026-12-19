@@ -56,7 +56,7 @@ sensor still needs to be added under "Registered sensors" as usual; picking it h
 
 ### Low-battery alerts
 
-By default, SignalK raises a notification when a sensor's battery strength falls below 0.5 (`alert`) and again below 0.3 (`warn`).
+By default, SignalK raises a notification when a sensor's battery strength falls to 0.5 or lower (`alert`) and again below 0.3 (`warn`).
 Each registered sensor has a **Low-battery alerts** setting to change this:
 
 - **Default** — the thresholds above.
@@ -111,10 +111,12 @@ These sensors broadcast often, and tiny changes in a reading are usually noise. 
 [signalk-delta-squelch-plugin](https://github.com/rhizomatics/signalk-delta-squelch-plugin) rounds values to a sensible resolution and
 drops updates that haven't really changed, for any SignalK source, which cuts processing and stored data.
 
-It recognises temperature, humidity, pressure and voltage paths by itself. Others, such as `sensors.<name>.battery.strength` and
-`sensors.<name>.RSSI`, need a path-specific override with a resolution, for example `0.05` for battery strength. This also
-steadies battery alerts, as small changes around a threshold are no longer passed on, though larger swings still are. Use version 0.5.1
-or later, since earlier versions could make alerts switch more often.
+From version 0.5.2 it recognises temperature, humidity, pressure, voltage and battery strength paths by itself. Others, such as
+`sensors.<name>.RSSI`, need a path-specific override with a resolution.
+
+It can also steady battery alerts, as small changes around a threshold are no longer passed on. Battery strength is rounded to `0.01` by
+default. If a noisy sensor still switches its alerts on and off, add an override for its `sensors.<name>.battery.strength` path with a
+coarser resolution, such as `0.05`.
 
 ## Relationship to bt-sensors-plugin-sk
 
