@@ -1,5 +1,7 @@
 "use strict";
 
+const { DEFAULT_BATTERY_LOW, DEFAULT_BATTERY_VERY_LOW } = require("./lib/path-mapper");
+
 module.exports = function (app) {
   const plugin = {};
   plugin.id = "signalk-ble-sensors-plugin";
@@ -168,6 +170,32 @@ function buildSchema(recognized, configured = [], outsidePressureSourceMac = nul
                 "inside.freezer",
                 "inside.engineRoom",
               ],
+            },
+            batteryAlerts: {
+              type: "string",
+              title: "Low-battery alerts",
+              description:
+                "Disabled turns off only the low-battery notifications; battery strength and voltage are still published.",
+              enum: ["default", "custom", "disabled"],
+              enumNames: ["Default", "Custom thresholds", "Disabled"],
+              default: "default",
+            },
+            batteryLow: {
+              type: "number",
+              title: "Battery low threshold",
+              description: "Battery strength (0-1) below which to alert. Only used with custom thresholds.",
+              minimum: 0,
+              maximum: 1,
+              default: DEFAULT_BATTERY_LOW,
+            },
+            batteryVeryLow: {
+              type: "number",
+              title: "Battery very low threshold",
+              description:
+                "Battery strength (0-1) below which to warn; must not be above the low threshold, and 0 turns this level off. Only used with custom thresholds.",
+              minimum: 0,
+              maximum: 1,
+              default: DEFAULT_BATTERY_VERY_LOW,
             },
             enabled: { type: "boolean", title: "Enabled", default: true },
           },

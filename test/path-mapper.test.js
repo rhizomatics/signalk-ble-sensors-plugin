@@ -9,6 +9,7 @@ const {
   sanitizeZone,
   buildDelta,
   buildMetaDelta,
+  resolveBatteryZones,
   FIELD_PATHS,
 } = require("../lib/path-mapper");
 
@@ -165,4 +166,70 @@ test("buildMetaDelta", async (t) => {
     const meta = buildMetaDelta({ ...base, values: { unknownTag: 42 } });
     assert.equal(meta, null);
   });
+});
+
+test("resolveBatteryZones", async (t) => {
+  const defaults = FIELD_PATHS.battStrength.zones;
+
+  await t.test("uses the default zones when unset or default", () => {
+    assert.deepEqual(resolveBatteryZones(), { zones: defaults });
+    assert.deepEqual(resolveBatteryZones({ batteryAlerts: "default", batteryLow: 0.2 }), { zones: defaults });
+    assert.deepEqual(
+      defaults.map(({ lower, upper, state }) => [lower, upper, state]),
+      [
+        [0.3, 0.5, "alert"],
+        [0, 0.3, "warn"],
+      ],
+    );
+  });
+
+  await t.test("returns null zones when disabled", () => {
+    assert.deepEqual(resolveBatteryZones({ batteryAlerts: "disabled" }), { zones: null });
+  });
+
+  await t.test("builds zones from custom thresholds", () => {
+    const { zones, error } = resolveBatteryZones({ batteryAlerts: "custom", batteryLow: 0.2, batteryVeryLow: 0.1 });
+    assert.equal(error, undefined);
+    assert.deepEqual(
+      zones.map(({ lower, upper, state }) => [lower, upper, state]),
+      [
+        [0.1, 0.2, "alert"],
+        [0, 0.1, "warn"],
+      ],
+    );
+  });
+
+  await t.test("leaves out empty custom zones", () => {
+    const states = (batteryLow, batteryVeryLow) =>
+      resolveBatteryZones({ batteryAlerts: "custom", batteryLow, batteryVeryLow }).zones?.map((z) => z.state);
+    assert.deepEqual(states(0.2, 0), ["alert"]);
+    assert.deepEqual(states(0.2, 0.2), ["warn"]);
+    assert.equal(resolveBatteryZones({ batteryAlerts: "custom", batteryLow: 0, batteryVeryLow: 0 }).zones, null);
+  });
+
+  await t.test("falls back to defaults with an error for unusable thresholds", () => {
+    for (const [batteryLow, batteryVeryLow] of [
+      [0.1, 0.3],
+      [1.5, 0.3],
+      [0.5, -0.1],
+      ["0.5", 0.3],
+    ]) {
+      const { zones, error } = resolveBatteryZones({ batteryAlerts: "custom", batteryLow, batteryVeryLow });
+      assert.deepEqual(zones, defaults);
+      assert.match(error, /Invalid battery thresholds/);
+    }
+  });
+});
+
+test("buildMetaDelta battery zone override", () => {
+  const base = {
+    name: "Fridge",
+    zone: "inside",
+    source: "test.ruuvitag",
+    values: { battStrength: 0.4, battVoltage: 2.4 },
+  };
+  const [strength, voltage] = buildMetaDelta({ ...base, batteryZones: null }).updates[0].meta;
+  assert.equal(strength.value.zones, null); // explicit null clears the server's zones
+  assert.equal(strength.value.units, "ratio");
+  assert.ok(!("zones" in voltage.value));
 });
