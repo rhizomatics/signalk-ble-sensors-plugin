@@ -1,3 +1,7 @@
+# [1.1.1]
+
+- First npm release of the 1.1.0 changes below, with no change to the plugin itself. 1.1.0 was released on GitHub but never published to npm
+
 # [1.1.0]
 
 - Low-battery alerts can now be customized or disabled per sensor (#30). Existing sensors keep the current thresholds
