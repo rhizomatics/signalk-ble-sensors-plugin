@@ -121,7 +121,9 @@ zone already resolves to `outside`, to avoid publishing the identical path twice
   without it webapps show raw numbers (e.g. a temperature of `287.04` with no indication it's Kelvin)
   instead of converting/labelling them. A `FIELD_PATHS` entry with a `notification` (currently only `leak`)
   also emits `notifications.<path>` — `alarm` while true, `normal` while false — since booleans can't
-  trigger meta zones.
+  trigger meta zones. `resolveBatteryZones()` turns a sensor's `batteryAlerts` setting (`default`/`custom`/`disabled`)
+  into the battery zones for its meta; disabled publishes an explicit `zones: null`, because the server only stops
+  watching a path and clears its standing notification on null, not when `zones` is omitted.
 
 - **`lib/sensor-manager.js`** — BLE Manager API integration glue: owns the `app.bleApi.onAdvertisement()`
   subscription, the recognized/configured device maps, the no-contact watchdog, and calls

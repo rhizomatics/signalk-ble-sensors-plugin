@@ -1,3 +1,7 @@
+# [Unreleased]
+
+- Low-battery alerts can now be customized or disabled per sensor (#30). Existing sensors keep the current thresholds
+
 # [1.0.3]
 
 - Add support for **SwitchBot Water Leak Detector** on BLE

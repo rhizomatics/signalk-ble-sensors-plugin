@@ -54,6 +54,19 @@ If a sensor measures pressure (currently RuuviTag only), it can optionally also 
 the SignalK-standard path other plugins (e.g. barometer trend) expect — alongside its own `environment.<zone>.pressure`. The
 sensor still needs to be added under "Registered sensors" as usual; picking it here doesn't register it on its own.
 
+### Low-battery alerts
+
+By default, SignalK raises a notification when a sensor's battery strength falls below 0.5 (`alert`) and again below 0.3 (`warn`).
+Each registered sensor has a **Low-battery alerts** setting to change this:
+
+- **Default** — the thresholds above.
+- **Custom thresholds** — uses the sensor's own **Battery low** and **Battery very low** values, as a 0-1 ratio like the published
+  battery strength. Set very low to 0 to turn that level off. If very low is above low, the defaults are used.
+- **Disabled** — no low-battery notifications. Battery strength, voltage and all other readings are still published.
+
+A reading that hovers around a threshold can switch its notification on and off repeatedly. Cold also lowers a coin cell's voltage, so a
+sensor in a fridge or freezer may need lower thresholds, or alerts disabled.
+
 ## Published paths
 
 | Value            | Path                                     | Unit                                 |
