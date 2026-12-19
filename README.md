@@ -112,8 +112,9 @@ These sensors broadcast often, and tiny changes in a reading are usually noise. 
 drops updates that haven't really changed, for any SignalK source, which cuts processing and stored data.
 
 It recognises temperature, humidity, pressure and voltage paths by itself. Others, such as `sensors.<name>.battery.strength` and
-`sensors.<name>.RSSI`, need a path-specific override with a resolution, for example `0.05` for battery strength. Rounding battery strength
-can also make alerts switch less often, but won't always stop it, since the squelch plugin still sends a regular heartbeat value.
+`sensors.<name>.RSSI`, need a path-specific override with a resolution, for example `0.05` for battery strength. Don't rely
+on this to steady battery alerts: it often helps, but a reading near a rounding boundary can switch alerts more often until
+[this squelch plugin issue](https://github.com/rhizomatics/signalk-delta-squelch-plugin/issues/50) is fixed.
 
 ## Relationship to bt-sensors-plugin-sk
 
