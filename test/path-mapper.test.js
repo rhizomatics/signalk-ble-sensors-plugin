@@ -10,6 +10,7 @@ const {
   buildDelta,
   buildMetaDelta,
   resolveBatteryZones,
+  buildBatteryAlertClearDelta,
   FIELD_PATHS,
 } = require("../lib/path-mapper");
 
@@ -232,4 +233,35 @@ test("buildMetaDelta battery zone override", () => {
   assert.equal(strength.value.zones, null); // explicit null clears the server's zones
   assert.equal(strength.value.units, "ratio");
   assert.ok(!("zones" in voltage.value));
+});
+
+test("buildBatteryAlertClearDelta", async (t) => {
+  await t.test("clears zones for every enabled sensor with alerts off", () => {
+    const delta = buildBatteryAlertClearDelta(
+      [
+        { name: "Fridge", batteryAlerts: "disabled" },
+        { name: "Cabin" },
+        { name: "Bilge", batteryAlerts: "custom", batteryLow: 0.2, batteryVeryLow: 0.1 },
+        { name: "Locker", batteryAlerts: "custom", batteryLow: 0, batteryVeryLow: 0 },
+        { name: "Spare", batteryAlerts: "disabled", enabled: false },
+        { batteryAlerts: "disabled" }, // no name, so its path isn't known yet
+      ],
+      "test",
+    );
+    assert.equal(delta.updates.length, 1);
+    assert.equal(delta.updates[0].$source, "test");
+    assert.deepEqual(
+      delta.updates[0].meta.map((m) => [m.path, m.value.zones]),
+      [
+        ["sensors.fridge.battery.strength", null],
+        ["sensors.locker.battery.strength", null],
+      ],
+    );
+    assert.equal(delta.updates[0].meta[0].value.units, "ratio");
+  });
+
+  await t.test("returns null when there is nothing to clear", () => {
+    assert.equal(buildBatteryAlertClearDelta([], "test"), null);
+    assert.equal(buildBatteryAlertClearDelta([{ name: "Cabin" }], "test"), null);
+  });
 });

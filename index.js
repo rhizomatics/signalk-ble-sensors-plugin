@@ -183,7 +183,7 @@ function buildSchema(recognized, configured = [], outsidePressureSourceMac = nul
             batteryLow: {
               type: "number",
               title: "Battery low threshold",
-              description: "Battery strength (0-1) below which to alert. Only used with custom thresholds.",
+              description: "Battery strength (0-1) at or below which to alert. Only used with custom thresholds.",
               minimum: 0,
               maximum: 1,
               default: DEFAULT_BATTERY_LOW,
