@@ -1,36 +1,6 @@
-# CLAUDE.md
+# Architecture
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
-## Commands
-
-```bash
-npm install               # install dependencies (none beyond dev tooling — no BLE library required)
-npm test                  # run the test suite (node:test, no extra deps)
-npm run test:coverage     # same, plus coverage report with 80% line/branch/function thresholds
-npm run lint              # oxlint
-npm run fmt:check         # oxfmt --check
-```
-
-There is no build step. The plugin is loaded by the SignalK server from `index.js`.
-
-Tests live in `test/*.test.js` and cover the entire deterministic core: `lib/ble-advertisement.js`,
-`lib/sensor-types.js`, `lib/path-mapper.js`, and every module in `lib/decoders/`. `lib/sensor-manager.js`
-is BLE Manager API integration glue (owns the live `app.bleApi` subscription and calls `app.handleMessage`)
-and is excluded from the coverage target for the same reason `lib/device.js`/`lib/scanner.js` are excluded
-in the sibling `signalk-bluetti-plugin`: it's exercised against the real server rather than mocked.
-
-To exercise the plugin locally, install it into a running SignalK server:
-
-```bash
-cd ~/.signalk/node_modules && ln -s /path/to/signalk-ble-sensors-plugin signalk-ble-sensors-plugin
-```
-
-The server must be >= 2.31.0 with a BLE provider registered (a local BlueZ adapter is enough — the
-server's own BLE Manager supplies one by default) since this plugin only talks to `app.bleApi`, never
-to Bluetooth hardware directly.
-
-## Architecture
+How the plugin works, and why it's built this way.
 
 This plugin passively listens to BLE advertisements for a fixed set of known sensor models and republishes
 their readings to SignalK. It never opens a GATT connection and never scans/discovers on its own — all
@@ -39,7 +9,7 @@ Bluetooth access goes through the SignalK server's BLE Manager API (`app.bleApi`
 server has configured. This is a deliberate, permanent scope choice (see "Why BLE-Manager-only" below), not
 a placeholder for GATT support.
 
-### Data flow
+## Data flow
 
 ```
 app.bleApi.onAdvertisement()  — merged advertisement stream, all providers
@@ -81,7 +51,7 @@ This is a plain extra `values` entry appended in `_publish()`, not routed throug
 templating, since the target path is fixed rather than per-sensor; it's skipped when the sensor's own
 zone already resolves to `outside`, to avoid publishing the identical path twice in one update.
 
-### Module responsibilities
+## Module responsibilities
 
 - **`index.js`** — Plugin lifecycle (`start`/`stop`) and config schema. `plugin.schema` is a function (not
   a static object) so the server re-evaluates it — and picks up newly recognized devices — every time the
@@ -91,9 +61,6 @@ zone already resolves to `outside`, to avoid publishing the identical path twice
 - **`lib/ble-advertisement.js`** — Normalizes a raw `BLEAdvertisement` from the BLE Manager API into the
   shape decoders expect. The API's `manufacturerData`/`serviceData` arrive as hex-encoded strings keyed by
   manufacturer ID / service UUID (not Buffers) — this is the one place that hex-decodes them.
-
-- **`lib/sensor-types.js`** — The decoder registry. `identifySensorType(adv)` returns the first decoder
-  whose `identify()` claims the advertisement, or `null`.
 
 - **`lib/decoders/*.js`** — One module per sensor model/family, each a pure `{ id, name, domain, identify(adv),
   decode(adv) }` with no BLE or SignalK dependencies (trivially unit-testable against synthetic buffers).
@@ -127,11 +94,7 @@ zone already resolves to `outside`, to avoid publishing the identical path twice
   `buildBatteryAlertClearDelta()` sends that null at plugin start too, for named sensors, since one with a dead
   battery never sends the advertisement that would otherwise trigger its meta.
 
-- **`lib/sensor-manager.js`** — BLE Manager API integration glue: owns the `app.bleApi.onAdvertisement()`
-  subscription, the recognized/configured device maps, the no-contact watchdog, and calls
-  `app.handleMessage()`. See "Data flow" above.
-
-### Config screen
+## Config screen
 
 The config UI is a single array field (`sensors`), so the standard SignalK plugin-config form's native
 "+ Add Item" button is how a sensor gets registered — there's no custom webapp/React panel here. Each
@@ -163,7 +126,7 @@ dropdown built the same way as the per-item `mac` field, but filtered to recogni
 declares `providesPressure` _and_ that have actually reported a pressure value this session. Picking a MAC here doesn't register it — it still needs its own `sensors` array
 entry — so the schema description says so explicitly.
 
-### Why BLE-Manager-only
+## Why BLE-Manager-only
 
 Unlike `signalk-bluetti-plugin` (this repo's sibling, which keeps a direct BlueZ D-Bus connection as a
 fallback because it needs a stateful GATT session per device), this plugin only ever reads advertisement
@@ -174,7 +137,7 @@ kept for servers without the BLE Manager or for a known-but-disputed `WriteValue
 concern, and this plugin never opens a GATT connection at all — so the server's GATT-side BLE fixes (2.34.0:
 bounded `connectGATT()`, releasable pending and auto-released claims; 2.35.0: clean plugin shutdown) don't touch it.
 
-### Relationship to bt-sensors-plugin-sk
+## Relationship to bt-sensors-plugin-sk
 
 [bt-sensors-plugin-sk](https://github.com/naugehyde/bt-sensors-plugin-sk) already supports a much larger
 set of sensors (including GATT-connected ones like Victron and various BMS chips) and is adding BLE Manager
