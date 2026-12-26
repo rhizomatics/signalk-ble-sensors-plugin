@@ -3,7 +3,9 @@
 minimum_release_age = "7d"
 
 [tools]
+"github:jdx/arbitre" = "latest"
 gh = "latest"
 node = "24"
 npm = "latest"
 prek = "latest"
+shellcheck = "latest"
