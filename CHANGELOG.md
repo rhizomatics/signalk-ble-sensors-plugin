@@ -1,8 +1,15 @@
-# [Unreleased]
+# [1.2.0]
 
-- Disabling a sensor's low-battery alerts now clears a notification it already raised as soon as the settings are saved, even if the sensor's battery has died. This needs the sensor to have a **Name override**; otherwise it clears when the sensor is next heard from
-- Config screen and README now say that the low threshold alerts at or below its value, which is how SignalK has always treated it
-- **SwitchBot Meter** and **Meter Plus** are now recognised by the format SwitchBot documents. Until now only the Indoor/Outdoor Thermo-Hygrometer was, shown as "SwitchBot Meter", which it still is
+## ✨ Enhancements
+
+- Disabling a sensor's low-battery alerts now clears a notification it already raised as soon as the settings are saved, even if the sensor's battery has died.
+  - This needs the sensor to have a **Name override**; otherwise it clears when the sensor is next heard from
+  - Config screen and README now say that the low threshold alerts at or below its value, which is how SignalK has always treated it
+- **SwitchBot Meter** and **Meter Plus** are now recognised by the format SwitchBot documents.
+  - Until now only the Indoor/Outdoor Thermo-Hygrometer was, shown as "SwitchBot Meter", which it still is
+
+## 🐛 Bug fixes
+
 - SwitchBot Meter Plus battery strength could be published as over 100%
 - SwitchBot Curtains, Keypads and other devices are no longer offered or read as a thermometer, once they've sent their model
 - **Govee H5075** is now recognised by the name it really advertises, `GVH5075_XXXX`. When its sensor has failed or its reading is far out of range, only the battery strength is published, instead of a false temperature and a battery over 100%

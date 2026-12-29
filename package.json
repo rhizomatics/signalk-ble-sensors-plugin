@@ -1,6 +1,6 @@
 {
   "name": "@rhizomatics/signalk-ble-sensors-plugin",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Bluetooth BLE sensor integration for SignalK (incl SwitchBot, RuuviTag) via the SignalK BLE Manager API",
   "keywords": [
     "ble",
