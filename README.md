@@ -34,7 +34,7 @@ For boats that have IP68 RuuviTag Pro outside and RuuviTag inside, it can be han
 | SwitchBot Indoor/Outdoor Thermo-Hygrometer       | Actively used, listed as "SwitchBot Meter"             |
 | SwitchBot Meter (WoSensorTH)                     | By its documented format and captured broadcasts       |
 | SwitchBot Meter Plus                             | By its documented format, not yet tried on a real one  |
-| SwitchBot Water Leak Detector                    | New — leak, tamper and battery                         |
+| SwitchBot Water Leak Detector                    | Actively used — leak, tamper and battery               |
 | RuuviTag (data format 5)                         | Actively used, well tested                             |
 | Xiaomi LYWSD03MMC (pvvx/atc1441 custom firmware) | Best-effort — not actively used, contributions welcome |
 | Govee H5074 / H5075                              | Best-effort — not actively used, contributions welcome |
