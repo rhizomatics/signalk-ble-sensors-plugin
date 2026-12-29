@@ -49,6 +49,12 @@ test("govee decode", async (t) => {
     assert.equal(values.battStrength, 1.0);
   });
 
+  await t.test("an H5075 failed-sensor flag gives the battery level only", () => {
+    // Made up: bit 7 of the battery byte set, over the zeros a failed sensor sends
+    const values = govee.decode(adv({ name: "GVH5075_AB12", md: Buffer.from([0x00, 0x00, 0x00, 0x00, 0xe4, 0x00]) }));
+    assert.deepEqual(values, { battStrength: 1 });
+  });
+
   await t.test("decodes an H5074 reading from separate little-endian fields", () => {
     const md = Buffer.alloc(6);
     md.writeInt16LE(2200, 1);

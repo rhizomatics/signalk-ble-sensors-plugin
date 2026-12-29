@@ -154,7 +154,7 @@ function buildSchema(recognized, configured = [], outsidePressureSourceMac = nul
               type: "string",
               title: "Name override",
               description:
-                "Used in sensors.<name>.* paths (the $source is the plugin id plus the sensor type). Defaults to the device's advertised name if it has one, otherwise its sensor type (e.g. 'SwitchBot Meter') — worth setting explicitly.",
+                "Used in sensors.<name>.* paths (the $source is the plugin id plus the sensor type). Defaults to the device's advertised name if it regularly sends one, otherwise its sensor type (e.g. 'SwitchBot Meter') — worth setting explicitly.",
             },
             zone: {
               type: "string",

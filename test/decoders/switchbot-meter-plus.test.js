@@ -61,6 +61,11 @@ test("switchbot-meter-plus decode", async (t) => {
     assert.equal(values.battStrength, 0.75);
   });
 
+  await t.test("ignores the flag in the top bit of the battery byte", () => {
+    const values = meterPlus.decode(adv({ sd: buildServiceData({ battery: 0xe4, intPart: 22, humidity: 60 }) }));
+    assert.equal(values.battStrength, 1);
+  });
+
   await t.test("still reads Celsius when the meter's display is set to Fahrenheit", () => {
     // The flag is only the display unit; the broadcast value stays Celsius.
     const values = meterPlus.decode(

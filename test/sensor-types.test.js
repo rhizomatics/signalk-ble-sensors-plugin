@@ -2,7 +2,7 @@
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { identifySensorType, decoders } = require("../lib/sensor-types");
+const { identifySensorType, decodeSensor, decoders } = require("../lib/sensor-types");
 
 test("identifySensorType", async (t) => {
   await t.test("registers every bundled decoder", () => {
@@ -62,5 +62,20 @@ test("identifySensorType", async (t) => {
       serviceUuids: [],
     };
     assert.equal(identifySensorType(meterPlus).id, "switchbot-meter-plus");
+  });
+});
+
+test("decodeSensor", async (t) => {
+  const decoded = (values, extra) => decodeSensor({ decode: () => values, ...extra }, {});
+
+  await t.test("leaves out values that can't be true, and keeps the rest", () => {
+    assert.deepEqual(decoded({ temp: -1, humidity: 1.27, battStrength: 0.9 }), { battStrength: 0.9 });
+    assert.deepEqual(decoded({ temp: 280, humidity: 1, battStrength: 1.27 }), { temp: 280, humidity: 1 });
+    assert.deepEqual(decoded({ leak: false }), { leak: false });
+  });
+
+  await t.test("keeps humidity over 100% from a sensor documented to send it", () => {
+    assert.deepEqual(decoded({ humidity: 1.2 }, { humidityOver100: true }), { humidity: 1.2 });
+    assert.equal(decoders.find((d) => d.id === "ruuvitag").humidityOver100, true);
   });
 });

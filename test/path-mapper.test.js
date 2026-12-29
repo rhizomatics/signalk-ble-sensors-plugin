@@ -29,6 +29,11 @@ test("sensorId", async (t) => {
   await t.test("falls back to 'sensor' when no name is given", () => {
     assert.equal(sensorId(""), "sensor");
   });
+
+  await t.test("falls back to 'sensor' when the name has no ASCII letters or digits", () => {
+    assert.equal(sensorId("冷蔵庫"), "sensor");
+    assert.equal(sensorId(" "), "sensor");
+  });
 });
 
 test("sanitizeZone", async (t) => {
