@@ -2,6 +2,15 @@
 
 - Disabling a sensor's low-battery alerts now clears a notification it already raised as soon as the settings are saved, even if the sensor's battery has died. This needs the sensor to have a **Name override**; otherwise it clears when the sensor is next heard from
 - Config screen and README now say that the low threshold alerts at or below its value, which is how SignalK has always treated it
+- **SwitchBot Meter** and **Meter Plus** are now recognised by the format SwitchBot documents. Until now only the Indoor/Outdoor Thermo-Hygrometer was, shown as "SwitchBot Meter", which it still is
+- SwitchBot Meter Plus battery strength could be published as over 100%
+- SwitchBot Curtains, Keypads and other devices are no longer offered or read as a thermometer, once they've sent their model
+- **Govee H5075** is now recognised by the name it really advertises, `GVH5075_XXXX`. When its sensor has failed or its reading is far out of range, only the battery strength is published, instead of a false temperature and a battery over 100%
+- Govee and Xiaomi sensors no longer go unreachable soon after being found, on servers using their own Bluetooth adapter. The server gives a sensor's name only when it changes, and these can't be recognised without it, so it's now remembered. In the same way, readings are no longer missed when a sensor's data arrives in separate parts
+- Units, descriptions and low-battery alerts were missing for a value that wasn't in the sensor's first advertisement, such as a SwitchBot battery level
+- A sensor with no **Name override** no longer switches between `sensors.<advertised name>` and `sensors.<sensor type>` paths when only some of its advertisements include its name. It keeps the one it has, and moves only if ten advertisements in a row say otherwise
+- A name with no unaccented Latin letters or digits, such as `冷蔵庫`, gave broken paths like `sensors..RSSI`. It's now published as `sensors.sensor`, so use a name with some to tell several sensors apart
+- Impossible values from a corrupt or faulty broadcast are left out: temperature at or below absolute zero, and humidity or battery strength over 100%. RuuviTag humidity over 100% is still published, as Ruuvi documents that a faulty or miscalibrated tag can send it
 
 # [1.1.1]
 

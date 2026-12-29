@@ -31,8 +31,9 @@ For boats that have IP68 RuuviTag Pro outside and RuuviTag inside, it can be han
 
 | Sensor                                           | Notes                                                  |
 | ------------------------------------------------ | ------------------------------------------------------ |
-| SwitchBot Meter (WoSensorTH)                     | Actively used, well tested                             |
-| SwitchBot Meter Plus                             | Actively used, well tested                             |
+| SwitchBot Indoor/Outdoor Thermo-Hygrometer       | Actively used, listed as "SwitchBot Meter"             |
+| SwitchBot Meter (WoSensorTH)                     | By its documented format and captured broadcasts       |
+| SwitchBot Meter Plus                             | By its documented format, not yet tried on a real one  |
 | SwitchBot Water Leak Detector                    | New — leak, tamper and battery                         |
 | RuuviTag (data format 5)                         | Actively used, well tested                             |
 | Xiaomi LYWSD03MMC (pvvx/atc1441 custom firmware) | Best-effort — not actively used, contributions welcome |
@@ -82,7 +83,9 @@ See the [FAQ](#faq) if a sensor keeps raising and clearing battery alerts.
 | Leak alarm       | `notifications.sensors.<name>.waterLeak` | `alarm` while wet, `normal` when dry |
 | Tampered         | `sensors.<name>.tampered`                | boolean                              |
 
-`<name>` is the sensor's name, lowercased and sanitized — give each registered sensor a distinct name, since
+`<name>` is the sensor's name, lowercased and sanitized: its **Name override**, or without one the name it advertises, or its
+sensor type if it doesn't regularly advertise a name. Only unaccented Latin letters, digits, `-` and `_` are kept, and a name with none
+of those becomes `sensor`. Setting a name override is the only way to be sure of the path, so give each registered sensor a distinct name, since
 two sensors with the same name will collide on these paths. Not every sensor publishes every path above — only the values its
 decoder actually supports (e.g. only RuuviTag currently reports pressure and a motion counter).
 
